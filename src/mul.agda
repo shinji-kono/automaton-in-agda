@@ -147,8 +147,37 @@ lemmm02 = refl
 -- ∙≡*1 : ¬ _∙_  ≡ _*_
 -- ∙≡*1 eq = ? 
 
+data List (A : Set) : Set where
+  [] : List A
+  _∷_  :  A → List A → List A
 
+len : {A : Set } → List A → ℕ  
+len [] = zero
+len (x ∷ xs) = suc (len xs)
 
+_++_ : {A : Set } → List A → List A → List A
+[] ++ ys = ys
+(x ∷ xs) ++ ys = x ∷ (xs ++ ys)
 
+append-len : {A : Set} → (xs ys : List A) → len (xs ++ ys) ≡ (len xs) + (len ys)
+append-len [] ys = +-comm (len ys) zero
+append-len (x ∷ xs) ys = begin
+   len ((x ∷ xs) ++ ys) ≡⟨ cong suc (append-len xs ys) ⟩
+   suc (len xs + len ys) ≡⟨ cong suc ( +-comm (len xs) _ ) ⟩
+   len ys + len(x ∷ xs) ≡⟨ +-comm (len ys) _ ⟩
+   (len (x ∷ xs) + len ys) ∎ where open ≡-Reasoning
 
+_**_ : {A : Set } → List A → List A → List A
+xs ** [] = []
+xs ** (y ∷ ys) = (xs ** ys) ++ xs
+
+**-len : {A : Set} → (xs ys : List A) → len (xs ** ys) ≡ (len xs) * (len ys)
+**-len {A} xy [] = refl
+**-len {A} xy (x ∷ ys) = begin
+    len (xy ** (x ∷ ys)) ≡⟨ refl ⟩
+    len ((xy ** ys) ++ xy) ≡⟨ append-len (xy ** ys) xy ⟩
+    len (xy ** ys) + len xy ≡⟨ cong (λ k → k + len xy) (**-len xy ys) ⟩
+    (len xy * len ys) + len xy ≡⟨ +-comm _ (len xy) ⟩ 
+    len xy + (len xy * len ys) ≡⟨ refl ⟩
+    len xy * len (x ∷ ys) ∎ where open ≡-Reasoning
 
