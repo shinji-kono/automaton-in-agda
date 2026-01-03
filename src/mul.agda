@@ -61,14 +61,15 @@ lemmm01 = suc (suc zero) + suc (suc zero)
      ((x + y) * z) + (x + y) ≡⟨⟩
      (x + y) * (suc z) ∎ ) where open ≡-Reasoning
 
+lemma3 : (y : ℕ) → y ≡ (suc zero * y)
+lemma3 zero = refl
+lemma3 (suc y) = cong suc (lemma3 y) 
+
 *-comm : ∀ x y → (x * y) ≡ (y * x)
 *-comm zero zero = refl
 *-comm zero (suc y) = *-comm zero y
 *-comm (suc x) zero = *-comm x zero
 *-comm (suc x) (suc y) = lemma2  where
-     lemma3 : (y : ℕ) → y ≡ (suc zero * y)
-     lemma3 zero = refl
-     lemma3 (suc y) = cong suc (lemma3 y) 
      lemma2 : (suc x * suc y) ≡ (suc y * suc x)
      lemma2 = begin
         suc x * suc y ≡⟨⟩ --  sym ( *-distr-l {x} {suc zero} {suc y}) ⟩
@@ -91,6 +92,27 @@ lemmm01 = suc (suc zero) + suc (suc zero)
     (x * (y * z)) + (x * y)  ≡⟨ cong (λ k → k + (x * y) ) (*-assoc x y z) ⟩
     ((x * y) * z) + (x * y) ≡⟨⟩
     (x * y) * suc z ∎ where open ≡-Reasoning
+
+*-distr-l-1 : {x y : ℕ } → (suc x) * y ≡ y + (x * y) 
+*-distr-l-1 {x} {y} = begin
+   (suc x) * y ≡⟨ cong (λ k → k * y) (+-comm x _ ) ⟩
+   (suc zero + x) * y  ≡⟨  *-distr-l {suc zero} {x} {y} ⟩
+   (suc zero * y) + (x * y) ≡⟨ cong (λ k → k + (x * y)) (sym (lemma3 _)) ⟩
+   y + (x * y) ∎ where open ≡-Reasoning
+
+*-distr-l-2 : {x y : ℕ } → (suc x) * y ≡ y + (x * y) 
+*-distr-l-2 {x} {zero} = refl 
+*-distr-l-2 {x} {suc y} = begin
+   suc x * suc y ≡⟨⟩
+   (suc x * y) + suc x ≡⟨ cong ( λ k → k + suc x) (*-distr-l-2 {x} {y}) ⟩
+   (y + (x * y)) + suc x ≡⟨⟩
+   (y + (x * y)) + (x + suc zero) ≡⟨ sym ( +-assoc y (x * y) _) ⟩
+   y + ((x * y) + (x + suc zero)) ≡⟨ cong (λ k → y + k) ( +-assoc (x * y) x _ ) ⟩
+   y + (((x * y) + x) + suc zero) ≡⟨ cong (λ k → y + k) ( +-comm _ (suc zero)) ⟩
+   y + (suc zero + ((x * y) + x)) ≡⟨ +-assoc y (suc zero) _  ⟩
+   (y + suc zero) + ((x * y) + x) ≡⟨⟩
+   suc y + ((x * y) + x) ≡⟨⟩
+   suc y + (x * suc y) ∎ where open ≡-Reasoning
 
 _∙_ : ℕ → ℕ → ℕ
 zero ∙ zero  = zero
