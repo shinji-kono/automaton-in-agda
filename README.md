@@ -20,6 +20,7 @@ src/halt.agda
 src/induction-ex.agda
 src/lang-text.agda
 src/logic.agda
+src/mul-counterexample.agda
 src/nat.agda
 src/nfa.agda
 src/nfa136.agda
@@ -37,3 +38,8 @@ src/sbconst2.agda
 src/turing.agda
 src/utm.agda
 ```
+
+## Notes
+
+- `docs/mul-claim-gap.md`
+- `docs/mul-counterexample.md`
