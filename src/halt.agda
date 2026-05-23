@@ -132,3 +132,47 @@ TNLF halt utm = record {
 TNLF1 : UTM → ¬ Halt 
 TNLF1 utm halt = fdiagonal ( TNLF halt utm )
 
+h : Halt
+h = record {
+     halt = halt-f
+   ; is-halt = λ t x → record { proj1 = is-halt-f-p1 t x ; proj2 = is-halt-f-p2 t x }
+   ; is-not-halt = λ t x → record { proj1 = is-not-halt-f-p1 t x ; proj2 = is-not-halt-f-p2 t x }
+   } where
+   halt-f : (t : TM) → (x : List Bool) → Bool
+   halt-f t x with tm t x
+   ... | nothing = false
+   ... | just _  = true
+   is-halt-f-p1 : (t : TM) → (x : List Bool) → halt-f t x ≡ true  → ( (just true ≡ tm t x ) ∨ (just false ≡ tm t x ) )
+   is-halt-f-p1 t x eq with tm t x
+   ... | nothing = ⊥-elim (f eq) where
+      f : false ≢  true
+      f ()
+   ... | just true  = case1 refl
+   ... | just false = case2 refl
+   is-halt-f-p2 : (t : TM) → (x : List Bool) → ( (just true ≡ tm t x ) ∨ (just false ≡ tm t x ) )  → halt-f t x ≡ true
+   is-halt-f-p2 t x eq with tm t x
+   ... | nothing =  ⊥-elim (f eq) where
+      f : ((just true ≡ nothing) ∨ (just false ≡ nothing)) → ⊥
+      f (case1 eq) =  f1 eq where
+         f1 : just true ≡ nothing → ⊥
+         f1 ()
+      f (case2 eq) =  f2 eq where
+         f2 : just false ≡ nothing → ⊥
+         f2 ()
+   ... | just true  =  refl
+   ... | just false =  refl
+   is-not-halt-f-p1 : (t : TM) → (x : List Bool) → halt-f t x ≡ false  → ( nothing ≡ tm t x )
+   is-not-halt-f-p1 t x eq with tm t x
+   ... | nothing = refl
+   ... | just _  = ⊥-elim (f eq) where
+      f : true ≢  false
+      f ()
+   is-not-halt-f-p2 : (t : TM) → (x : List Bool) → ( nothing ≡ tm t x )  → halt-f t x ≡ false
+   is-not-halt-f-p2 t x eq with tm t x
+   ... | nothing = refl
+   ... | just b  = ⊥-elim (f eq) where
+      f : ( nothing ≡ just b ) → ⊥
+      f ()
+
+NUTM : ¬ UTM
+NUTM utm = TNLF1 utm h
