@@ -1,7 +1,7 @@
 module lang-text where
 
 open import Data.List
-open import Data.String
+open import Data.String hiding (_≟_)
 open import Data.Char
 -- open import Data.Char.Unsafe
 open import Relation.Binary.PropositionalEquality
@@ -36,7 +36,7 @@ ex15b = (w : String ) → ¬ (contains w "baba"  ≡ true )
 ex15c : Set
 
 -- w is any string not in a*b*
-ex15c = (w : String ) → ( ¬ (contains w "ab"  ≡ true ))  /\ ( ¬ (contains w "ba"  ≡ true ) ) 
+ex15c = (w : String ) → ( ¬ (contains w "ab"  ≡ true ))  ∧ ( ¬ (contains w "ba"  ≡ true ) ) 
 
 ex15d : ?
 ex15d = ?

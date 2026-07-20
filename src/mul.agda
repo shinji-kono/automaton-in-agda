@@ -69,10 +69,8 @@ lemma3 (suc y) = cong suc (lemma3 y)
 *-comm zero zero = refl
 *-comm zero (suc y) = *-comm zero y
 *-comm (suc x) zero = *-comm x zero
-*-comm (suc x) (suc y) = lemma2  where
-     lemma2 : (suc x * suc y) ≡ (suc y * suc x)
-     lemma2 = begin
-        suc x * suc y ≡⟨⟩ --  sym ( *-distr-l {x} {suc zero} {suc y}) ⟩
+*-comm (suc x) (suc y) = begin
+        suc x * suc y ≡⟨⟩ 
         (suc x * y) + suc x ≡⟨ cong (λ k → k + suc x) (  *-distr-l {_} {suc zero} {y}) ⟩
         ((x * y) + (suc zero * y)) + suc x  ≡⟨ cong (λ k → (k + (suc zero * y)) + suc x ) ( *-comm x y) ⟩
         ((y * x) + (suc zero * y)) + suc x  ≡⟨ cong (λ k → ((y * x) + k) + suc x ) (sym ( lemma3 y)) ⟩

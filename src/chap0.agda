@@ -95,7 +95,7 @@ zero n≟ zero = yes refl
 zero n≟ suc t = no (λ ())
 suc s n≟ zero = no (λ ())
 suc s n≟ suc t with s n≟ t 
-... | yes refl = yes refl
+... | yes eq = yes (cong suc eq)
 ... | no n = no (λ k → n (tt1 k) )  where
    tt1 : suc s ≡ suc t → s ≡ t
    tt1 refl = refl

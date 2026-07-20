@@ -75,11 +75,18 @@ t5 n = inputnn1 ( inputnn0 n  )  ≡ true
 import Level 
 
 cons-inject : {n : Level.Level } (A : Set n) { a b : A } {x1 x2 : List A} → a ∷ x1 ≡ b ∷ x2 → x1 ≡ x2
-cons-inject _ eq =  ∷-injectiveʳ eq
+cons-inject _ eq =  ∷-injectiveʳ eq   -- we cannot implement here in cubical agda
 
 append-[] : {A : Set} {x1 : List A } → x1 ++ [] ≡ x1
 append-[] {A} {[]} = refl
 append-[] {A} {x ∷ x1} = cong (λ k → x ∷ k) (append-[] {A} {x1} )
+
+¬[]=cons : {A : Set} → {a : A} → {t : List A} → ¬ ( [] ≡ a ∷ t )
+¬[]=cons {A} {a} {t} () 
+
+lem-nn00 : (x : In2) (x₁ : List In2) → ¬ ( inputnn1-i1 zero (x ∷ x₁) ≡ true )
+lem-nn00 i0 y ()
+lem-nn00 i1 y ()
 
 open import Data.Nat.Properties
 open import  Relation.Binary.Definitions
@@ -281,15 +288,27 @@ lemmaNN r Rg = tann {TA.x TAnn} (TA.non-nil-y TAnn ) (TA.xyz=is TAnn) (tr-accept
                     nn20 : (x : List In2) → (i : ℕ) → inputnn1-i1 i x ≡ true → i1i0 x → ⊥
                     nn20 x i eq li = nn21 (i1i0.a li) x i eq (i1i0.i10 li)  where
                        nn21 : (a x : List In2) → (i : ℕ) → inputnn1-i1 i x ≡ true  → x ≡ a ++ i1 ∷ i0 ∷ i1i0.b li → ⊥
-                       nn21 [] [] zero eq1 ()
-                       nn21 (i0 ∷ a) [] zero eq1 ()
-                       nn21 (i1 ∷ a) [] zero eq1 ()
-                       nn21 a (i0 ∷ x₁) zero () eq0
-                       nn21 [] (i0 ∷ x₁) (suc i) () eq0
-                       nn21 (x ∷ a) (i0 ∷ x₁) (suc i) () eq0
-                       nn21 [] (i1 ∷ i0 ∷ x₁) (suc zero) () eq0
-                       nn21 [] (i1 ∷ i0 ∷ x₁) (suc (suc i)) () eq0
-                       nn21 (i1 ∷ a) (i1 ∷ x₁) (suc i) eq1 eq0 = nn21 a x₁ i eq1 (cons-inject In2 eq0)
+                       nn21 [] [] zero eq1 eq2 = ¬[]=cons eq2
+                       nn21 (x ∷ a) [] zero eq1 eq2 = ¬[]=cons eq2
+                       nn21 [] (i0 ∷ []) zero eq1 ()
+                       nn21 [] (i0 ∷ x ∷ x₁) zero eq1 ()
+                       nn21 [] (i1 ∷ []) zero eq1 eq2 = ¬[]=cons (cons-inject _ eq2)
+                       nn21 [] (i1 ∷ i0 ∷ x₁) zero () eq2
+                       nn21 [] (i1 ∷ i1 ∷ x₁) zero eq1 ()
+                       nn21 (x₂ ∷ a) (x ∷ x₁) zero eq1 eq2 = lem-nn00 x x₁ eq1
+                       -- nn21 [] (i0 ∷ x₁) (suc i) eq1 eq0 = ?
+                       nn21 [] [] (suc i) eq1 eq2 = ¬[]=cons eq2
+                       nn21 [] (i0 ∷ y) (suc i) eq1 ()
+                       nn21 [] (i1 ∷ y) (suc i) eq1 eq2 = ⊥-elim ( lem00 (suc i) (subst (λ k →  inputnn1-i1 i k ≡ true ) (cons-inject _ eq2) eq1 ))  where
+                          lem00 : (i : ℕ) → ¬ ( inputnn1-i1 i ([] ++ i1 ∷ i0 ∷ i1i0.b li) ≡ true )
+                          lem00 zero ()
+                          lem00 (suc zero) ()
+                          lem00 (2+ i) ()
+                       nn21 (a ∷ x) [] (suc i) eq1 eq2 = ¬[]=cons eq2
+                       nn21 (i0 ∷ x) (i0 ∷ y) (suc i) () eq2
+                       nn21 (i0 ∷ x) (i1 ∷ y) (suc i) eq1 ()
+                       nn21 (i1 ∷ x) (i0 ∷ y) (suc i) eq1 ()
+                       nn21 (i1 ∷ x) (i1 ∷ y) (suc i) eq1 eq2 = nn21 x y i eq1 (cons-inject In2 eq2)
           nn11 : (x y z : List In2 ) → ¬ y ≡ [] → inputnn1  (x ++ y ++ z) ≡ true → ¬ ( inputnn1  (x ++ y ++ y ++ z) ≡ true )
           nn11 x y z ny xyz xyyz = ⊥-elim ( nn12 (x ++ y ++ y ++ z ) xyyz record { a = x ++ i1i0.a (bb23 bb22 )
                                                  ; b = i1i0.b (bb23 bb22) ++ z ; i10 = bb24 } )  where
