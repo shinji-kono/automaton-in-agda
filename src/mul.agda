@@ -192,3 +192,63 @@ xs ** (y ∷ ys) = (xs ** ys) ++ xs
     (len xy * len ys) + len xy ≡⟨⟩
     len xy * len (x ∷ ys) ∎ where open ≡-Reasoning
 
+a =  zero ∷ ( suc zero ∷ []  )
+b =  suc zero ∷ ( suc zero ∷ []  )
+
+data ⊥ : Set where
+
+¬ : Set → Set
+¬ a = a → ⊥
+
+⊥-elim : {A : Set} → ⊥ → A
+⊥-elim {A} ()
+
+lemm00 : ¬ ( a ++ b ≡ b ++ a )
+lemm00 ()
+
+lemm01 :  len ( a ++ b ) ≡ len ( b ++ a )
+lemm01 = refl
+
+lemm02 :  len ( a ** b ) ≡ len ( b ** a )
+lemm02 = refl
+
+lemm03 : ¬ ( a ** b ≡ b ** a )  -- we have an order on a multiplication of lists.
+lemm03 ()
+
+array-gen1 : ℕ → List ℕ
+array-gen1 zero = []
+array-gen1 (suc x) = x ∷ array-gen1 x
+
+array-gen : ℕ → ℕ → List ( List ℕ )
+array-gen x zero = []
+array-gen x (suc y) =  array-gen1 x ∷  array-gen x y
+
+lemm04 : ¬ ( array-gen  two five ≡ array-gen five two  )  
+lemm04 ()
+
+array-len : List ( List ℕ ) → ℕ
+array-len [] = zero
+array-len (x ∷ t) = len x + array-len t
+
+--    array-len-com : (a b : ℕ) → array-len ( array-gen a b ) ≡ array-len ( array-gen b a )  
+--    array-len-com zero zero = refl
+--    array-len-com (suc a) zero = ?
+--    array-len-com (suc a) (suc b) = ?
+
+record _∧_ (A B : Set) : Set where
+  constructor ⟪_,_⟫
+  field
+     proj1 : A 
+     proj2 : B 
+
+conj-gen1 : ℕ → ℕ → List ( ℕ ∧ ℕ )
+conj-gen1 zero x = []
+conj-gen1 (suc y) x = ⟪ x , y ⟫ ∷ conj-gen1 y x
+
+conj-gen : ℕ → ℕ → List ( ℕ ∧ ℕ )
+conj-gen zero y = []
+conj-gen (suc x) y  = conj-gen1 y x ++ conj-gen x y
+
+lem05 :  ¬ ( conj-gen two five ≡ conj-gen five two )  
+lem05 ()
+
